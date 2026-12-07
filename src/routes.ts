@@ -2,6 +2,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import { FlashMessage } from './session.js';
 import { store, User, Teacher, Student, AttendanceStatus } from './store.js';
 import {
   generateAttendancePdf,
@@ -29,24 +30,7 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 },
 });
 
-export interface FlashMessage {
-  tags: 'success' | 'danger' | 'warning' | 'info';
-  text: string;
-}
-
-declare module 'express-session' {
-  interface SessionData {
-    userId?: number;
-    messages?: FlashMessage[];
-    attendanceFilters?: {
-      date_from?: string;
-      date_to?: string;
-      class_id?: string;
-      section_id?: string;
-      subject_id?: string;
-    };
-  }
-}
+// SessionData is defined in ./session.ts
 
 interface AuthedRequest extends Request {
   currentUser?: User;
@@ -170,8 +154,11 @@ export function attachLocals(req: AuthedRequest, res: Response, next: NextFuncti
   res.locals.student = roleCtx.student;
 
   res.locals.currentPath = req.path;
-  res.locals.messages = req.session.messages || [];
-  req.session.messages = [];
+  const flashMessages = req.session.messages || [];
+  res.locals.messages = flashMessages;
+  if (flashMessages.length > 0 && !req.path.startsWith('/ajax/')) {
+    req.session.messages = [];
+  }
 
   res.locals.timesince = timesince;
   res.locals.formatDateReadable = formatDateReadable;
