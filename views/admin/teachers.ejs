@@ -1,0 +1,94 @@
+<%- include('../partials/header', { title: 'Teacher Management' }) %>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0"><i class="bi bi-person-workspace"></i> Teacher Management</h4>
+        <a href="/admin/teachers/add/" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Add New Teacher
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Teacher ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Subject</th>
+                            <th>Assigned Class</th>
+                            <th>Sections</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (teachers && teachers.length > 0) { %>
+                        <% teachers.forEach(function(teacher, idx) { %>
+                        <tr>
+                            <td><%= idx + 1 %></td>
+                            <td><code><%= teacher.teacher_id %></code></td>
+                            <td><%= teacher.name %></td>
+                            <td><%= teacher.email %></td>
+                            <td><%= teacher.phone %></td>
+                            <td><span class="badge bg-info"><%= teacher.subject_name %></span></td>
+                            <td><%= teacher.assigned_class_name %></td>
+                            <td>
+                                <% if (teacher.assigned_sections_list.length > 0) { %>
+                                <% teacher.assigned_sections_list.forEach(function(secName) { %>
+                                <span class="badge bg-secondary"><%= secName %></span>
+                                <% }); %>
+                                <% } else { %>
+                                -
+                                <% } %>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="/admin/teachers/edit/<%= teacher.id %>/" class="btn btn-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal<%= teacher.id %>">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <div class="modal fade" id="deleteModal<%= teacher.id %>" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Confirm Delete</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>Are you sure you want to delete <strong><%= teacher.name %></strong>?</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <form method="post" action="/admin/teachers/delete/<%= teacher.id %>/">
+                                            <button type="submit" class="btn btn-danger">Delete</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <% }); %>
+                        <% } else { %>
+                        <tr>
+                            <td colspan="9" class="text-center py-4">
+                                <i class="bi bi-person-workspace text-muted" style="font-size: 48px;"></i>
+                                <p class="mt-2 text-muted">No teachers found. <a href="/admin/teachers/add/">Add a teacher</a></p>
+                            </td>
+                        </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

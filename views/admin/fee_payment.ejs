@@ -1,0 +1,70 @@
+<%- include('../partials/header', { title: 'Record Payment' }) %>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-cash"></i> Record Payment</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-light rounded">
+                                <small class="text-muted">Total Fee</small>
+                                <h3 class="text-primary mb-0">$<%= fee.total_fee.toFixed(2) %></h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-success bg-opacity-10 rounded">
+                                <small class="text-muted">Paid Fee</small>
+                                <h3 class="text-success mb-0">$<%= fee.paid_fee.toFixed(2) %></h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-warning bg-opacity-10 rounded">
+                                <small class="text-muted">Pending</small>
+                                <h3 class="text-warning mb-0">$<%= pending.toFixed(2) %></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post" action="/admin/fees/pay/<%= fee.id %>/">
+                        <div class="mb-3">
+                            <label class="form-label">Payment Amount ($)</label>
+                            <input type="number" step="0.01" name="amount" id="id_amount" class="form-control" placeholder="Payment Amount" required>
+                            <div id="amountError" class="text-danger small"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Payment Method</label>
+                            <select name="payment_method" class="form-select">
+                                <option value="cash">Cash</option>
+                                <option value="card">Card</option>
+                                <option value="online">Online Transfer</option>
+                                <option value="cheque">Cheque</option>
+                            </select>
+                        </div>
+                        <input type="hidden" id="dueFee" value="<%= pending %>">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg"></i> Record Payment
+                        </button>
+                        <a href="/admin/fees/" class="btn btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">Student Info</div>
+                <div class="card-body">
+                    <p><strong>Name:</strong> <%= student ? student.name : '-' %></p>
+                    <p><strong>Roll:</strong> <%= student ? student.roll_number : '-' %></p>
+                    <p><strong>Class:</strong> <%= className %></p>
+                    <p><strong>Section:</strong> <%= sectionName %></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

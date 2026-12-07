@@ -1,0 +1,74 @@
+<%- include('../partials/header', { title: title }) %>
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-journal-plus"></i> <%= title %></h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Title</label>
+                                <input type="text" name="title" class="form-control" placeholder="Assignment Title" value="<%= assignment ? assignment.title : '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Subject</label>
+                                <select name="subject" class="form-select" required>
+                                    <option value="">---------</option>
+                                    <% subjects.forEach(function(sub) { %>
+                                    <option value="<%= sub.id %>" <%= (assignment && assignment.subject_id === sub.id) ? 'selected' : '' %>><%= sub.name %> (<%= sub.code %>)</option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Description</label>
+                                <textarea name="description" class="form-control" rows="4" placeholder="Description"><%= assignment ? assignment.description : '' %></textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Assigned Classes</label>
+                                <select name="assigned_classes" class="form-select" multiple required>
+                                    <% classes.forEach(function(cls) { %>
+                                    <option value="<%= cls.id %>" <%= (assignment && assignment.assigned_class_ids.includes(cls.id)) ? 'selected' : '' %>><%= cls.name %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Assigned Sections</label>
+                                <select name="assigned_sections" class="form-select" multiple required>
+                                    <% sections.forEach(function(sec) { %>
+                                    <% const c = store.getClassById(sec.class_group_id); %>
+                                    <option value="<%= sec.id %>" <%= (assignment && assignment.assigned_section_ids.includes(sec.id)) ? 'selected' : '' %>><%= c ? c.name : '' %> - Section <%= sec.name %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Due Date</label>
+                                <input type="date" name="due_date" class="form-control" value="<%= assignment ? assignment.due_date : '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Maximum Marks</label>
+                                <input type="number" name="max_marks" class="form-control" placeholder="100" value="<%= assignment ? assignment.max_marks : 100 %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Attach File (optional)</label>
+                                <input type="file" name="file" class="form-control">
+                                <div class="file-preview mt-2"></div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg"></i> Save
+                            </button>
+                            <a href="/teacher/assignments/" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

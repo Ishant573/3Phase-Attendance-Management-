@@ -1,0 +1,80 @@
+<%- include('../partials/header', { title: title }) %>
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-person-plus"></i> <%= title %></h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" name="name" class="form-control" placeholder="Full Name" value="<%= studentObj ? studentObj.name : '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Father's Name</label>
+                                <input type="text" name="father_name" class="form-control" placeholder="Father's Name" value="<%= studentObj ? studentObj.father_name : '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="email" class="form-control" placeholder="Email Address" value="<%= studentObj ? studentObj.email : '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone</label>
+                                <input type="text" name="phone" class="form-control" placeholder="Phone Number" value="<%= studentObj ? studentObj.phone : '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Class</label>
+                                <select name="class_group" class="form-select">
+                                    <option value="">---------</option>
+                                    <% classes.forEach(function(cls) { %>
+                                    <option value="<%= cls.id %>" <%= (studentObj && studentObj.class_group_id === cls.id) ? 'selected' : '' %>><%= cls.name %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Section</label>
+                                <select name="section" class="form-select">
+                                    <option value="">---------</option>
+                                    <% sections.forEach(function(sec) { %>
+                                    <% const c = store.getClassById(sec.class_group_id); %>
+                                    <option value="<%= sec.id %>" <%= (studentObj && studentObj.section_id === sec.id) ? 'selected' : '' %>><%= c ? c.name : '' %> - Section <%= sec.name %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Address</label>
+                                <textarea name="address" class="form-control" rows="3" placeholder="Address"><%= studentObj ? studentObj.address : '' %></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Profile Photo</label>
+                                <input type="file" name="profile_photo" class="form-control" accept="image/*">
+                                <div class="file-preview mt-2"></div>
+                            </div>
+                        </div>
+                        <% if (errors && errors.length > 0) { %>
+                        <div class="alert alert-danger mt-3">
+                            <ul class="mb-0">
+                                <% errors.forEach(function(err) { %>
+                                <li><%= err %></li>
+                                <% }); %>
+                            </ul>
+                        </div>
+                        <% } %>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg"></i> Save
+                            </button>
+                            <a href="/admin/students/" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

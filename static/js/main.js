@@ -210,7 +210,7 @@ Chart.defaults.maintainAspectRatio = false;
 function initCharts() {
     // Donut Chart (Fee Status)
     const feeCtx = document.getElementById('feeChart');
-    if (feeCtx) {
+    if (feeCtx && !feeCtx.dataset.managed) {
         new Chart(feeCtx, {
             type: 'doughnut',
             data: {

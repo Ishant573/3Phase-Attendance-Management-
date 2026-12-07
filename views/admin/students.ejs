@@ -1,0 +1,143 @@
+<%- include('../partials/header', { title: 'Student Management' }) %>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0"><i class="bi bi-people"></i> Student Management</h4>
+        <a href="/admin/students/add/" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Add New Student
+        </a>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="filter-section">
+        <form method="get" action="/admin/students/" class="row g-3">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" id="searchInput"
+                           placeholder="Search by name, roll number, class, or section..."
+                           value="<%= search_query %>">
+                    <button class="btn btn-primary" type="submit">Search</button>
+                    <% if (search_query) { %>
+                    <a href="/admin/students/" class="btn btn-secondary">Clear</a>
+                    <% } %>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Students Table -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Photo</th>
+                            <th>Roll Number</th>
+                            <th>Name</th>
+                            <th>Father's Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Class</th>
+                            <th>Section</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (students.items && students.items.length > 0) { %>
+                        <% students.items.forEach(function(student, idx) { %>
+                        <tr>
+                            <td><%= idx + 1 %></td>
+                            <td>
+                                <% if (student.profile_photo) { %>
+                                <img src="<%= student.profile_photo %>" class="profile-photo-sm" alt="">
+                                <% } else { %>
+                                <div class="profile-photo-sm bg-secondary d-flex align-items-center justify-content-center text-white">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                                <% } %>
+                            </td>
+                            <td><code><%= student.roll_number %></code></td>
+                            <td><%= student.name %></td>
+                            <td><%= student.father_name %></td>
+                            <td><%= student.email %></td>
+                            <td><%= student.phone %></td>
+                            <td><span class="badge bg-primary"><%= student.class_group_name %></span></td>
+                            <td><span class="badge bg-info"><%= student.section_name %></span></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="/admin/students/edit/<%= student.id %>/" class="btn btn-warning" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal<%= student.id %>" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Delete Modal -->
+                        <div class="modal fade" id="deleteModal<%= student.id %>" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Confirm Delete</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>Are you sure you want to delete <strong><%= student.name %></strong>?</p>
+                                        <p class="text-danger small">This action cannot be undone. All related attendance and fee records will also be removed.</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <form method="post" action="/admin/students/delete/<%= student.id %>/">
+                                            <button type="submit" class="btn btn-danger">Delete</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <% }); %>
+                        <% } else { %>
+                        <tr>
+                            <td colspan="10" class="text-center py-4">
+                                <i class="bi bi-people text-muted" style="font-size: 48px;"></i>
+                                <p class="mt-2 text-muted">No students found.
+                                    <a href="/admin/students/add/">Add a student</a>
+                                </p>
+                            </td>
+                        </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <% if (students.hasOtherPages) { %>
+            <nav class="mt-3">
+                <ul class="pagination justify-content-center">
+                    <% if (students.hasPrevious) { %>
+                    <li class="page-item">
+                        <a class="page-link" href="?page=<%= students.previousPageNumber %><%= search_query ? '&search=' + encodeURIComponent(search_query) : '' %>">Previous</a>
+                    </li>
+                    <% } %>
+                    <% students.pageRange.forEach(function(num) { %>
+                    <li class="page-item <%= students.number === num ? 'active' : '' %>">
+                        <a class="page-link" href="?page=<%= num %><%= search_query ? '&search=' + encodeURIComponent(search_query) : '' %>"><%= num %></a>
+                    </li>
+                    <% }); %>
+                    <% if (students.hasNext) { %>
+                    <li class="page-item">
+                        <a class="page-link" href="?page=<%= students.nextPageNumber %><%= search_query ? '&search=' + encodeURIComponent(search_query) : '' %>">Next</a>
+                    </li>
+                    <% } %>
+                </ul>
+            </nav>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

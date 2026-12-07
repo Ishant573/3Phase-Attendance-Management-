@@ -1,0 +1,63 @@
+<%- include('../partials/header', { title: 'Evaluate Submission' }) %>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Evaluate Submission</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6>Student: <%= submission.student_name %></h6>
+                        <p class="text-muted mb-0">Roll: <%= submission.student_roll %></p>
+                        <p class="text-muted mb-0">Assignment: <%= assignment.title %></p>
+                        <p class="text-muted">Submitted: <%= formatDateLong(submission.submission_date) %></p>
+
+                        <% if (submission.uploaded_file) { %>
+                        <a href="<%= submission.uploaded_file %>" target="_blank" class="btn btn-outline-primary">
+                            <i class="bi bi-eye"></i> View Submitted File
+                        </a>
+                        <% } %>
+                    </div>
+
+                    <form method="post" action="/teacher/assignments/evaluate-submission/<%= submission.id %>/">
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Marks (out of <%= assignment.max_marks %>)
+                            </label>
+                            <input type="number" name="marks" class="form-control" placeholder="Marks obtained" value="<%= submission.marks !== null ? submission.marks : '' %>" max="<%= assignment.max_marks %>" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Remarks</label>
+                            <input type="text" name="remarks" class="form-control" placeholder="Remarks" value="<%= submission.remarks || '' %>">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Feedback</label>
+                            <textarea name="feedback" class="form-control" rows="3" placeholder="Feedback"><%= submission.feedback || '' %></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg"></i> Submit Evaluation
+                        </button>
+                        <a href="/teacher/assignments/evaluate/<%= assignment.id %>/" class="btn btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">Assignment Details</div>
+                <div class="card-body">
+                    <p><strong>Title:</strong> <%= assignment.title %></p>
+                    <p><strong>Subject:</strong> <%= assignment.subject_name %></p>
+                    <p><strong>Max Marks:</strong> <%= assignment.max_marks %></p>
+                    <p><strong>Due Date:</strong> <%= formatDateReadable(assignment.due_date) %></p>
+                    <p><strong>Description:</strong></p>
+                    <p class="small"><%= assignment.description %></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

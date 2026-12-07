@@ -1,9 +1,0 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "python build_files.py",
-  "functions": {
-    "attendance_system/wsgi.py": {
-      "maxDuration": 60
-    }
-  }
-}

@@ -1,0 +1,5 @@
+{
+  "name": "3Phase Attendance Management",
+  "description": "A comprehensive three-tier attendance, assignment, and fee management system for Admins, Teachers, and Students.",
+  "requestFramePermissions": []
+}

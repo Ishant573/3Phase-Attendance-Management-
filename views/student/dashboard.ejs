@@ -1,0 +1,146 @@
+<%- include('../partials/header', { title: 'Student Dashboard' }) %>
+
+<div class="container-fluid py-4">
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="mb-1"><i class="bi bi-mortarboard"></i> Student Dashboard</h2>
+                <p class="mb-0 opacity-75">Welcome, <%= student.name %>!</p>
+            </div>
+            <div class="d-flex gap-2">
+                <span class="badge bg-light text-dark fs-6">
+                    <i class="bi bi-person-badge"></i> <%= student.roll_number %>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card border-start border-primary border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-value text-primary"><%= attendance_stats.percentage %>%</div>
+                            <div class="stat-label">Attendance</div>
+                        </div>
+                        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card border-start border-success border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-value text-success"><%= attendance_stats.present %></div>
+                            <div class="stat-label">Present</div>
+                        </div>
+                        <div class="stat-icon bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card border-start border-warning border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-value text-warning"><%= pending_assignments %></div>
+                            <div class="stat-label">Pending Assignments</div>
+                        </div>
+                        <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                            <i class="bi bi-journal-text"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card border-start border-info border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-value text-info"><%= fee ? fee.paid_fee : 0 %></div>
+                            <div class="stat-label">Fee Paid</div>
+                        </div>
+                        <div class="stat-icon bg-info bg-opacity-10 text-info">
+                            <i class="bi bi-currency-rupee"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Attendance Chart -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header"><%= monthly_label %> - Attendance Overview</div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="attendanceChart"
+                                data-dates='<%= monthly_dates %>'
+                                data-statuses='<%= monthly_statuses %>'>
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subject-wise Attendance -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Subject-wise Attendance</div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="subjectAttendanceChart"
+                                data-subjects='<%= JSON.stringify(subject_wise.map(sw => sw.subject.name)) %>'
+                                data-percentages='<%= JSON.stringify(subject_wise.map(sw => sw.stats.percentage)) %>'>
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fee Status -->
+    <% if (fee) { %>
+    <% const pct = fee.total_fee > 0 ? Math.round((fee.paid_fee / fee.total_fee) * 100) : 0; %>
+    <div class="card mt-4">
+        <div class="card-header"><i class="bi bi-currency-rupee"></i> Fee Status</div>
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="progress fee-progress">
+                        <div class="progress-bar bg-success" role="progressbar"
+                             style="width: <%= pct %>%"
+                             aria-valuenow="<%= fee.paid_fee %>" aria-valuemin="0" aria-valuemax="<%= fee.total_fee %>">
+                            <%= pct %>%
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <small>Paid: $<%= fee.paid_fee.toFixed(2) %></small>
+                        <small>Total: $<%= fee.total_fee.toFixed(2) %></small>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <span class="badge bg-<%= fee.payment_status === 'paid' ? 'success' : (fee.payment_status === 'partial' ? 'warning' : 'danger') %> fs-6">
+                        <%= fee.payment_status.charAt(0).toUpperCase() + fee.payment_status.slice(1) %>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } %>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,62 @@
+<%- include('../partials/header', { title: 'My Fees' }) %>
+
+<div class="container-fluid py-4">
+    <h4 class="mb-4"><i class="bi bi-currency-rupee"></i> Fee Dashboard</h4>
+
+    <% if (fees && fees.length > 0) { %>
+    <% fees.forEach(function(fee) { %>
+    <% const pct = fee.total_fee > 0 ? Math.round((fee.paid_fee / fee.total_fee) * 100) : 0; %>
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex justify-content-between mb-2">
+                        <h5 class="mb-0">Fee Record #<%= fee.id %></h5>
+                        <span class="badge bg-<%= fee.payment_status === 'paid' ? 'success' : (fee.payment_status === 'partial' ? 'warning' : 'danger') %> fs-6">
+                            <%= fee.payment_status.charAt(0).toUpperCase() + fee.payment_status.slice(1) %>
+                        </span>
+                    </div>
+                    <div class="progress fee-progress mb-2">
+                        <div class="progress-bar bg-success" role="progressbar"
+                             style="width: <%= pct %>%">
+                            <%= pct %>%
+                        </div>
+                    </div>
+                    <div class="row text-center mt-3">
+                        <div class="col-4">
+                            <h6 class="text-primary mb-0">$<%= fee.total_fee.toFixed(2) %></h6>
+                            <small class="text-muted">Total</small>
+                        </div>
+                        <div class="col-4">
+                            <h6 class="text-success mb-0">$<%= fee.paid_fee.toFixed(2) %></h6>
+                            <small class="text-muted">Paid</small>
+                        </div>
+                        <div class="col-4">
+                            <h6 class="text-danger mb-0">$<%= fee.due_fee.toFixed(2) %></h6>
+                            <small class="text-muted">Due</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                    <% if (fee.due_date) { %>
+                    <p class="mb-1"><small>Due Date: <%= formatDateReadable(fee.due_date) %></small></p>
+                    <% } %>
+                    <% fee.payments.forEach(function(payment) { %>
+                    <a href="/student/fees/receipt/<%= payment.id %>/" class="btn btn-sm btn-outline-primary mb-1">
+                        <i class="bi bi-receipt"></i> Receipt #<%= payment.receipt_number %>
+                    </a>
+                    <% }); %>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% }); %>
+    <% } else { %>
+    <div class="text-center py-5">
+        <i class="bi bi-currency-rupee text-muted" style="font-size: 48px;"></i>
+        <p class="mt-3 text-muted">No fee records found.</p>
+    </div>
+    <% } %>
+</div>
+
+<%- include('../partials/footer') %>
