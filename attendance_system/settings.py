@@ -6,15 +6,27 @@ from pathlib import Path
 import os
 import sys
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Detect if running in Vercel serverless environment
 IS_VERCEL = 'VERCEL' in os.environ
 
-SECRET_KEY = os.environ.get(
-    'SECRET_KEY',
-    os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-1e)^ptv7k#2=-(_gu5d0hug3jcj85t#+$e8(my76a2^40=bj*3')
-)
+SECRET_KEY = os.environ.get('SECRET_KEY') or os.environ.get('DJANGO_SECRET_KEY')
+if IS_VERCEL and not SECRET_KEY:
+    raise ImproperlyConfigured('Set SECRET_KEY in the Vercel project environment.')
+if not SECRET_KEY:
+    SECRET_KEY = 'django-insecure-1e)^ptv7k#2=-(_gu5d0hug3jcj85t#+$e8(my76a2^40=bj*3'
+
+DATABASE_URL = os.environ.get('DATABASE_URL')
+if IS_VERCEL:
+    if not DATABASE_URL:
+        raise ImproperlyConfigured(
+            'Set DATABASE_URL to a persistent PostgreSQL database in the Vercel project environment.'
+        )
+    if not DATABASE_URL.startswith(('postgres://', 'postgresql://')):
+        raise ImproperlyConfigured('DATABASE_URL must use a PostgreSQL connection URL on Vercel.')
 
 DEBUG = os.environ.get('DEBUG', 'False' if IS_VERCEL else 'True').lower() in ('true', '1', 't')
 
@@ -70,16 +82,14 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'attendance_system.wsgi.application'
 
-# Database configuration:
-# 1. Uses DATABASE_URL if provided (e.g. PostgreSQL on Neon, Supabase, Vercel Postgres)
-# 2. Falls back to SQLite. In Vercel, uses /tmp/db.sqlite3 so filesystem is writable.
-if os.environ.get('DATABASE_URL'):
+# Database configuration
+if DATABASE_URL:
     try:
         import dj_database_url
         DATABASES = {
             'default': dj_database_url.config(
-                default=os.environ.get('DATABASE_URL'),
-                conn_max_age=600,
+                default=DATABASE_URL,
+                conn_max_age=0 if IS_VERCEL else 600,
                 conn_health_checks=True,
             )
         }
@@ -97,23 +107,10 @@ if os.environ.get('DATABASE_URL'):
             }
         }
 else:
-    if IS_VERCEL:
-        import shutil
-        tmp_db = Path('/tmp') / 'db.sqlite3'
-        orig_db = BASE_DIR / 'db.sqlite3'
-        if not tmp_db.exists() and orig_db.exists():
-            try:
-                shutil.copyfile(orig_db, tmp_db)
-            except Exception:
-                pass
-        db_path = tmp_db
-    else:
-        db_path = BASE_DIR / 'db.sqlite3'
-
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': db_path,
+            'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
 
