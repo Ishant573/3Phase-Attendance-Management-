@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-journal-plus"></i> {{ title }}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Title</label>
+                                {{ form.title }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Subject</label>
+                                {{ form.subject }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Description</label>
+                                {{ form.description }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Assigned Classes</label>
+                                {{ form.assigned_classes }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Assigned Sections</label>
+                                {{ form.assigned_sections }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Due Date</label>
+                                {{ form.due_date }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Maximum Marks</label>
+                                {{ form.max_marks }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Attach File (optional)</label>
+                                {{ form.file }}
+                                <div class="file-preview mt-2"></div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg"></i> Save
+                            </button>
+                            <a href="{% url 'teacher_assignments' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,418 @@
+/* ============================================
+   Attendance Management System - Main Styles
+   ============================================ */
+
+:root {
+    --primary-color: #4e73df;
+    --secondary-color: #858796;
+    --success-color: #1cc88a;
+    --info-color: #36b9cc;
+    --warning-color: #f6c23e;
+    --danger-color: #e74a3b;
+    --dark-color: #5a5c69;
+    --light-color: #f8f9fc;
+    --sidebar-width: 250px;
+}
+
+/* Dark Mode Variables */
+[data-bs-theme="dark"] {
+    --primary-color: #4e73df;
+    --body-bg: #1a1d23;
+    --card-bg: #22262e;
+    --text-color: #e0e0e0;
+    --border-color: #2d323b;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--light-color);
+    padding-top: 56px;
+    min-height: 100vh;
+}
+
+/* Dark Mode */
+[data-bs-theme="dark"] body {
+    background-color: var(--body-bg);
+    color: var(--text-color);
+}
+
+[data-bs-theme="dark"] .card {
+    background-color: var(--card-bg);
+    border-color: var(--border-color);
+}
+
+[data-bs-theme="dark"] .table {
+    color: var(--text-color);
+}
+
+[data-bs-theme="dark"] .modal-content {
+    background-color: var(--card-bg);
+    color: var(--text-color);
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 56px;
+    bottom: 0;
+    width: var(--sidebar-width);
+    background: linear-gradient(180deg, var(--primary-color) 0%, #224abe 100%);
+    color: white;
+    z-index: 100;
+    overflow-y: auto;
+    transition: all 0.3s;
+}
+
+.sidebar-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.sidebar-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-nav .nav-item {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-nav .nav-link {
+    color: rgba(255,255,255,0.8);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    transition: all 0.3s;
+    font-size: 14px;
+}
+
+.sidebar-nav .nav-link:hover {
+    color: white;
+    background: rgba(255,255,255,0.1);
+    padding-left: 25px;
+}
+
+.sidebar-nav .nav-link.active {
+    color: white;
+    background: rgba(255,255,255,0.2);
+    border-left: 3px solid white;
+}
+
+/* ===== Main Content ===== */
+.main-content {
+    padding: 20px;
+    min-height: calc(100vh - 56px);
+}
+
+.main-content.with-sidebar {
+    margin-left: var(--sidebar-width);
+}
+
+/* ===== Stats Cards ===== */
+.stat-card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.05);
+    transition: transform 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-card .card-body {
+    padding: 20px;
+}
+
+.stat-card .stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.stat-card .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.stat-card .stat-label {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.8;
+}
+
+/* ===== Cards ===== */
+.card {
+    border-radius: 10px;
+    border: 1px solid #e3e6f0;
+    box-shadow: 0 0 15px rgba(0,0,0,0.05);
+}
+
+.card-header {
+    background: white;
+    border-bottom: 1px solid #e3e6f0;
+    padding: 15px 20px;
+    font-weight: 600;
+}
+
+[data-bs-theme="dark"] .card-header {
+    background: var(--card-bg);
+    border-color: var(--border-color);
+}
+
+/* ===== Tables ===== */
+.table-container {
+    overflow-x: auto;
+}
+
+.table th {
+    background: #f8f9fc;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #e3e6f0;
+}
+
+[data-bs-theme="dark"] .table th {
+    background: var(--card-bg);
+    border-color: var(--border-color);
+}
+
+/* ===== Login Page ===== */
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+
+.login-card .card-body {
+    padding: 40px;
+}
+
+.login-logo {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-logo i {
+    font-size: 60px;
+    color: var(--primary-color);
+}
+
+/* ===== Attendance Marking ===== */
+.attendance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 15px;
+}
+
+.attendance-card {
+    border: 2px solid #e3e6f0;
+    border-radius: 10px;
+    padding: 15px;
+    transition: all 0.3s;
+}
+
+.attendance-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 15px rgba(78,115,223,0.1);
+}
+
+.attendance-card .btn-group {
+    width: 100%;
+}
+
+.attendance-card .btn {
+    flex: 1;
+}
+
+/* ===== Status Badges ===== */
+.badge-present {
+    background: #1cc88a;
+    color: white;
+}
+
+.badge-absent {
+    background: #e74a3b;
+    color: white;
+}
+
+.badge-leave {
+    background: #f6c23e;
+    color: white;
+}
+
+/* ===== Charts ===== */
+.chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+/* ===== Profile Photo ===== */
+.profile-photo {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 5px solid #e3e6f0;
+}
+
+.profile-photo-sm {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* ===== Progress Bar ===== */
+.fee-progress {
+    height: 25px;
+    border-radius: 15px;
+}
+
+.fee-progress .progress-bar {
+    font-size: 12px;
+    line-height: 25px;
+}
+
+/* ===== Animations ===== */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+        width: 100%;
+        z-index: 1050;
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .main-content.with-sidebar {
+        margin-left: 0;
+    }
+
+    .stat-card .stat-value {
+        font-size: 22px;
+    }
+
+    .login-card .card-body {
+        padding: 25px;
+    }
+
+    .attendance-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Custom Scrollbar ===== */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* ===== Filter Section ===== */
+.filter-section {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #e3e6f0;
+    margin-bottom: 20px;
+}
+
+[data-bs-theme="dark"] .filter-section {
+    background: var(--card-bg);
+    border-color: var(--border-color);
+}
+
+/* ===== Dashboard Welcome ===== */
+.welcome-section {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #224abe 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+/* ===== Loading Spinner ===== */
+.loading-spinner {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid rgba(0,0,0,0.1);
+    border-radius: 50%;
+    border-top-color: var(--primary-color);
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ===== Print Styles ===== */
+@media print {
+    .sidebar, .navbar, .no-print {
+        display: none !important;
+    }
+
+    .main-content.with-sidebar {
+        margin-left: 0 !important;
+    }
+
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+}

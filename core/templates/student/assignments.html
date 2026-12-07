@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}My Assignments{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h4 class="mb-4"><i class="bi bi-journal-text"></i> My Assignments</h4>
+
+    <div class="row g-4">
+        {% for assignment in assignments %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="badge bg-info">{{ assignment.subject }}</span>
+                        {% if assignment.due_date < today %}
+                        <span class="badge bg-danger">Overdue</span>
+                        {% endif %}
+                    </div>
+                    <h5 class="card-title">{{ assignment.title }}</h5>
+                    <p class="card-text small text-muted">{{ assignment.description|truncatewords:25 }}</p>
+                    
+                    <div class="mb-3">
+                        <small class="d-block text-muted">
+                            <i class="bi bi-calendar"></i> Due: {{ assignment.due_date }}
+                        </small>
+                        <small class="d-block text-muted">
+                            <i class="bi bi-trophy"></i> Max Marks: {{ assignment.max_marks }}
+                        </small>
+                        <small class="d-block text-muted">
+                            <i class="bi bi-person"></i> Teacher: {{ assignment.teacher.name }}
+                        </small>
+                    </div>
+
+                    {% with submission=assignment.submissions.all|first %}
+                    {% if submission %}
+                        <div class="alert {% if submission.is_evaluated %}alert-success{% else %}alert-info{% endif %} py-2 mb-3">
+                            <small>
+                                {% if submission.is_evaluated %}
+                                <strong>Marks: {{ submission.marks }}/{{ assignment.max_marks }}</strong><br>
+                                Remarks: {{ submission.remarks|default:"-" }}
+                                {% else %}
+                                <i class="bi bi-hourglass-split"></i> Submitted - Pending evaluation
+                                {% endif %}
+                                <br>
+                                <span class="text-muted">Submitted {{ submission.submission_date|timesince }} ago</span>
+                            </small>
+                        </div>
+                        {% if not submission.is_evaluated %}
+                        <button class="btn btn-secondary btn-sm" disabled>
+                            <i class="bi bi-check-lg"></i> Already Submitted
+                        </button>
+                        {% endif %}
+                    {% else %}
+                        {% if assignment.file %}
+                        <a href="{{ assignment.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary mb-2">
+                            <i class="bi bi-download"></i> Download File
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'student_submit_assignment' assignment.id %}" class="btn btn-sm btn-success">
+                            <i class="bi bi-upload"></i> Submit Assignment
+                        </a>
+                    {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="bi bi-journal-text text-muted" style="font-size: 48px;"></i>
+                <p class="mt-3 text-muted">No assignments assigned yet.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
