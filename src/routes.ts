@@ -116,23 +116,13 @@ function getRoleContext(user: User | undefined) {
   if (!user) return ctx;
   if (user.is_superuser) {
     ctx.is_admin = true;
-    const t = store.teachers[0] || null;
-    if (t) {
-      ctx.is_teacher = true;
-      ctx.teacher = t;
-    }
-    const s = store.students[0] || null;
-    if (s) {
-      ctx.is_student = true;
-      ctx.student = s;
-    }
   } else {
     const t = store.teachers.find((item) => item.user_id === user.id || item.email === user.email) || null;
     if (t) {
       ctx.is_teacher = true;
       ctx.teacher = t;
     }
-    const s = store.students.find((item) => item.user_id === user.id) || null;
+    const s = store.students.find((item) => item.user_id === user.id || item.email === user.email) || null;
     if (s) {
       ctx.is_student = true;
       ctx.student = s;
@@ -142,7 +132,10 @@ function getRoleContext(user: User | undefined) {
 }
 
 export function attachLocals(req: AuthedRequest, res: Response, next: NextFunction) {
-  const user = req.session.userId ? store.getUserById(req.session.userId) : undefined;
+  let user = req.session.userId ? store.getUserById(req.session.userId) : undefined;
+  if (!user && req.session.username) {
+    user = store.users.find((u) => u.username === req.session.username);
+  }
   req.currentUser = user;
 
   const roleCtx = getRoleContext(user);
@@ -154,9 +147,10 @@ export function attachLocals(req: AuthedRequest, res: Response, next: NextFuncti
   res.locals.student = roleCtx.student;
 
   res.locals.currentPath = req.path;
+  const isRedirectRoute = req.path === '/' || req.path === '/dashboard/' || req.path === '/dashboard';
   const flashMessages = req.session.messages || [];
   res.locals.messages = flashMessages;
-  if (flashMessages.length > 0 && !req.path.startsWith('/ajax/')) {
+  if (flashMessages.length > 0 && !req.path.startsWith('/ajax/') && !isRedirectRoute) {
     req.session.messages = [];
   }
 
@@ -174,22 +168,28 @@ export function attachLocals(req: AuthedRequest, res: Response, next: NextFuncti
   next();
 }
 
+function safeNextUrl(nextVal: unknown, prefix: string, fallback: string): string {
+  const s = String(nextVal || '').trim();
+  if (s.startsWith(prefix) && !s.startsWith('//')) {
+    return s;
+  }
+  return fallback;
+}
+
 function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
   if (!req.currentUser) {
-    res.redirect('/login/');
+    res.redirect(`/login/?next=${encodeURIComponent(req.originalUrl)}`);
     return;
   }
   next();
 }
 
 function requireAdmin(req: AuthedRequest, res: Response, next: NextFunction) {
-  if (!req.currentUser) {
-    res.redirect('/login/');
-    return;
-  }
-  if (!req.currentUser.is_superuser) {
-    addFlash(req, 'danger', 'Access denied. Admin privileges required.');
-    res.redirect('/dashboard/');
+  if (!req.currentUser || !req.currentUser.is_superuser) {
+    if (req.currentUser) {
+      addFlash(req, 'info', 'Please sign in with an Admin account to access the Admin Portal.');
+    }
+    res.redirect(`/login/?portal=admin&next=${encodeURIComponent(req.originalUrl)}`);
     return;
   }
   next();
@@ -197,27 +197,15 @@ function requireAdmin(req: AuthedRequest, res: Response, next: NextFunction) {
 
 function requireTeacher(req: AuthedRequest, res: Response, next: NextFunction) {
   if (!req.currentUser) {
-    res.redirect('/login/');
-    return;
-  }
-  if (req.currentUser.is_superuser) {
-    const teacher = store.teachers[0];
-    if (!teacher) {
-      addFlash(req, 'danger', 'No teacher exists. Create a teacher first via Admin > Teachers to preview this portal.');
-      res.redirect('/admin/dashboard/');
-      return;
-    }
-    req.currentTeacher = teacher;
-    res.locals.teacher = teacher;
-    next();
+    res.redirect(`/login/?portal=teacher&next=${encodeURIComponent(req.originalUrl)}`);
     return;
   }
   const teacher = store.teachers.find(
     (t) => t.user_id === req.currentUser!.id || t.email === req.currentUser!.email
   );
   if (!teacher) {
-    addFlash(req, 'danger', 'Access denied. Teacher account required.');
-    res.redirect('/dashboard/');
+    addFlash(req, 'info', 'Please sign in with your Teacher credentials to open the Teacher Portal.');
+    res.redirect(`/login/?portal=teacher&next=${encodeURIComponent(req.originalUrl)}`);
     return;
   }
   req.currentTeacher = teacher;
@@ -227,25 +215,15 @@ function requireTeacher(req: AuthedRequest, res: Response, next: NextFunction) {
 
 function requireStudent(req: AuthedRequest, res: Response, next: NextFunction) {
   if (!req.currentUser) {
-    res.redirect('/login/');
+    res.redirect(`/login/?portal=student&next=${encodeURIComponent(req.originalUrl)}`);
     return;
   }
-  if (req.currentUser.is_superuser) {
-    const student = store.students[0];
-    if (!student) {
-      addFlash(req, 'danger', 'No student exists. Create a student first via Admin > Students to preview this portal.');
-      res.redirect('/admin/dashboard/');
-      return;
-    }
-    req.currentStudent = student;
-    res.locals.student = student;
-    next();
-    return;
-  }
-  const student = store.students.find((s) => s.user_id === req.currentUser!.id);
+  const student = store.students.find(
+    (s) => s.user_id === req.currentUser!.id || s.email === req.currentUser!.email
+  );
   if (!student) {
-    addFlash(req, 'danger', 'Access denied. Student account required.');
-    res.redirect('/dashboard/');
+    addFlash(req, 'info', 'Please sign in with your Student credentials to open the Student Portal.');
+    res.redirect(`/login/?portal=student&next=${encodeURIComponent(req.originalUrl)}`);
     return;
   }
   req.currentStudent = student;
@@ -267,20 +245,47 @@ export function createRouter() {
   });
 
   router.get('/login/', (req: AuthedRequest, res: Response) => {
+    const portalRaw = String(req.query.portal || '').toLowerCase();
+    const portal = ['admin', 'teacher', 'student'].includes(portalRaw) ? portalRaw : '';
+    const nextUrl = String(req.query.next || '');
+
     if (req.currentUser) {
-      res.redirect('/dashboard/');
-      return;
+      const roleCtx = getRoleContext(req.currentUser);
+      if (!portal) {
+        res.redirect('/dashboard/');
+        return;
+      }
+      if (portal === 'admin' && roleCtx.is_admin) {
+        res.redirect(safeNextUrl(nextUrl, '/admin/', '/admin/dashboard/'));
+        return;
+      }
+      if (portal === 'teacher' && roleCtx.is_teacher) {
+        res.redirect(safeNextUrl(nextUrl, '/teacher/', '/teacher/dashboard/'));
+        return;
+      }
+      if (portal === 'student' && roleCtx.is_student) {
+        res.redirect(safeNextUrl(nextUrl, '/student/', '/student/dashboard/'));
+        return;
+      }
     }
-    res.render('login');
+
+    res.render('login', { portal, nextUrl });
   });
 
   router.post('/login/', (req: AuthedRequest, res: Response) => {
     const username = String(req.body.username || '').trim();
     const password = String(req.body.password || '');
+    const portalRaw = String(req.body.portal || '').toLowerCase();
+    const portal = ['admin', 'teacher', 'student'].includes(portalRaw) ? portalRaw : '';
+    const nextUrl = String(req.body.next || '');
+
+    const loginRedirect = portal
+      ? `/login/?portal=${encodeURIComponent(portal)}${nextUrl ? '&next=' + encodeURIComponent(nextUrl) : ''}`
+      : '/login/';
 
     if (!username || !password) {
       addFlash(req, 'danger', 'Please enter both username and password.');
-      res.redirect('/login/');
+      res.redirect(loginRedirect);
       return;
     }
 
@@ -288,16 +293,48 @@ export function createRouter() {
       (u) => (u.username === username || u.email === username) && u.password === password
     );
 
-    if (user) {
-      req.session.userId = user.id;
-      store.logAudit(user.id, 'Login', 'User', user.id, `User ${user.username} logged in`, req.ip || '');
-      addFlash(req, 'success', `Welcome back, ${user.username}!`);
-      res.redirect('/dashboard/');
+    if (!user) {
+      addFlash(req, 'danger', 'Invalid username or password.');
+      res.redirect(loginRedirect);
       return;
     }
 
-    addFlash(req, 'danger', 'Invalid username or password.');
-    res.redirect('/login/');
+    const roleCtx = getRoleContext(user);
+    if (portal === 'admin' && !roleCtx.is_admin) {
+      addFlash(req, 'danger', 'Invalid Admin credentials. Please sign in with an Admin account.');
+      res.redirect(loginRedirect);
+      return;
+    }
+    if (portal === 'teacher' && !roleCtx.is_teacher) {
+      addFlash(req, 'danger', 'Invalid Teacher credentials. Please sign in with a Teacher account.');
+      res.redirect(loginRedirect);
+      return;
+    }
+    if (portal === 'student' && !roleCtx.is_student) {
+      addFlash(req, 'danger', 'Invalid Student credentials. Please sign in with a Student account.');
+      res.redirect(loginRedirect);
+      return;
+    }
+
+    req.session.userId = user.id;
+    req.session.username = user.username;
+    store.logAudit(user.id, 'Login', 'User', user.id, `User ${user.username} logged in`, req.ip || '');
+    addFlash(req, 'success', `Welcome back, ${user.username}!`);
+
+    if (portal === 'admin') {
+      res.redirect(safeNextUrl(nextUrl, '/admin/', '/admin/dashboard/'));
+      return;
+    }
+    if (portal === 'teacher') {
+      res.redirect(safeNextUrl(nextUrl, '/teacher/', '/teacher/dashboard/'));
+      return;
+    }
+    if (portal === 'student') {
+      res.redirect(safeNextUrl(nextUrl, '/student/', '/student/dashboard/'));
+      return;
+    }
+
+    res.redirect('/dashboard/');
   });
 
   router.get('/logout/', (req: AuthedRequest, res: Response) => {
@@ -305,6 +342,7 @@ export function createRouter() {
       store.logAudit(req.currentUser.id, 'Logout', 'User', req.currentUser.id, '', req.ip || '');
     }
     req.session.userId = undefined;
+    req.session.username = undefined;
     addFlash(req, 'info', 'You have been logged out successfully.');
     res.redirect('/login/');
   });

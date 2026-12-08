@@ -8,6 +8,7 @@ export interface FlashMessage {
 
 export interface SessionData {
   userId?: number;
+  username?: string;
   messages?: FlashMessage[];
   attendanceFilters?: {
     date_from?: string;
@@ -92,15 +93,21 @@ function isHttpsRequest(req: Request): boolean {
   if (req.secure) return true;
   const xfp = String(req.headers['x-forwarded-proto'] || '').toLowerCase();
   if (xfp.includes('https')) return true;
+  if (String(req.headers['x-forwarded-ssl'] || '').toLowerCase() === 'on') return true;
   const origin = String(req.headers.origin || '').toLowerCase();
   if (origin.startsWith('https://')) return true;
+  const referer = String(req.headers.referer || '').toLowerCase();
+  if (referer.startsWith('https://')) return true;
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+  if (host && !host.startsWith('localhost') && !host.startsWith('127.0.0.1')) return true;
   return false;
 }
 
 function stableSnapshot(data: SessionData): string {
-  const { userId, messages, attendanceFilters } = data;
+  const { userId, username, messages, attendanceFilters } = data;
   return JSON.stringify({
     userId: userId ?? null,
+    username: username ?? null,
     messages: messages && messages.length > 0 ? messages : [],
     attendanceFilters: attendanceFilters ?? null,
   });
@@ -123,7 +130,7 @@ export function cookieSessionMiddleware(req: Request, res: Response, next: NextF
     if (currentSnapshot === initialSnapshot) return;
 
     const https = isHttpsRequest(req);
-    const sameSiteAttr = https ? 'SameSite=None; Secure' : 'SameSite=Lax';
+    const sameSiteAttr = https ? 'SameSite=None; Secure; Partitioned' : 'SameSite=Lax';
 
     const hasData =
       req.session.userId !== undefined ||
